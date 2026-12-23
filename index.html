@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <title>Sunshade · Window sunlight calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="solar.js"></script>
+  <script defer src="vendor/tz-lookup.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="location.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.22 4.22l2.12 2.12m11.32 11.32 2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffac26" d="M3 25a17 17 0 1 1 34 0Z"/><path stroke="#17334a" stroke-width="3.2" stroke-linecap="round" d="M3 26h34M8 32h24M14 38h12"/></svg>Sunshade</div>
+    <button id="address" aria-haspopup="dialog"><svg class="icon"><use href="#pin"/></svg><span></span><svg class="icon down"><use href="#arrow"/></svg></button>
+    <button id="share" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>Share setup</button>
+    <button id="help"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-5m0-3v-.2"/></svg>How it works</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="analysis" aria-label="Shade timing">
+    <p id="notice" role="status" hidden></p>
+    <div class="result" aria-live="polite">
+      <div class="headline"><h1 id="advice"></h1><span id="status"><svg class="icon"><use href="#sun"/></svg><span></span></span></div>
+      <p id="detail"></p>
+    </div>
+    <div id="begin" class="actions"><button class="primary" id="nextStep"></button><button id="loadSetup">Load a setup link</button></div>
+    <div class="picker" hidden>
+      <div class="date-group">
+        <button aria-label="Previous day" id="prev"><svg class="icon"><use href="#arrow"/></svg></button>
+        <label class="date-field">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+          <span id="dateText"></span>
+          <input id="date" aria-label="Date" type="date" min="1901-01-01" max="2199-12-31" required>
+        </label>
+        <button aria-label="Next day" id="next"><svg class="icon"><use href="#arrow" transform="translate(24 0) scale(-1 1)"/></svg></button>
+      </div>
+      <label class="time-field"><input id="time" type="time" aria-label="Time" required><span id="abbr"></span></label>
+      <button id="now"><span class="live-dot"></span><span>Live</span></button>
+    </div>
+    <figure>
+      <div class="window" id="window">
+        <div class="scene" aria-hidden="true"></div>
+        <svg id="plot" role="img" aria-label="Sun path across the glass as seen from your seat"></svg>
+      </div>
+      <figcaption>
+        <span class="legend"><i></i><span id="pathLabel">Sun path</span></span>
+        <label class="toggle"><input type="checkbox" id="compare"><span>Compare seasons</span></label>
+      </figcaption>
+      <div id="seasonKey" hidden></div>
+    </figure>
+    <div class="timeline">
+      <div id="bands" aria-hidden="true"></div>
+      <input type="range" id="scrub" min="0" step="1" aria-label="Time of day">
+      <div id="ticks" aria-hidden="true"></div>
+    </div>
+    <div class="readings">
+      <span>Elevation <strong id="elev"></strong></span>
+      <span>Azimuth <strong id="az"></strong></span>
+      <span><i class="swatch"></i>Direct sunlight</span>
+    </div>
+  </section>
+  <aside aria-label="Window and seat settings">
+    <div class="setup"><h2>Your setup</h2><button id="resetBtn" title="Clear saved setup"><svg class="icon"><use href="#reset"/></svg>Reset</button></div>
+    <p class="note" id="storage" role="status"></p>
+    <button id="editPlace" aria-haspopup="dialog">
+      <svg class="icon"><use href="#pin"/></svg>
+      <span>Location <small id="placeDetails"></small></span>
+      <span>Change</span>
+    </button>
+    <div id="bearing">
+      <svg id="compass" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="26" fill="white" stroke="#c1cfdb"/>
+        <path d="M40 14v6m0 40v6M14 40h6m40 0h6" stroke="#869fb2" stroke-width="1.5"/>
+        <g text-anchor="middle" fill="#52687a" font-size="10" font-weight="600">
+          <text x="40" y="10">N</text><text x="74" y="44">E</text>
+          <text x="40" y="78">S</text><text x="6" y="44">W</text>
+        </g>
+        <g id="needle"><path d="M40 18 48 44 40 40 32 44Z" fill="#cc6002"/><path d="M40 62 48 44 40 40 32 44Z" fill="#b7c8d7"/></g>
+      </svg>
+      <div><div id="bearingField"></div><span id="direction"></span> · <span>0° is true north</span></div>
+    </div>
+    <p role="alert" id="error" hidden></p>
+    <div id="fields"></div>
+  </aside>
+</main>
+<dialog id="location" aria-labelledby="location-title">
+  <div class="setup"><h2 id="location-title">Window location</h2><button data-dismiss aria-label="Close">×</button></div>
+  <form id="search">
+    <label for="query">Street address, city or GPS coordinates</label>
+    <div class="inputAction"><input type="search" id="query" placeholder="Address or latitude, longitude" required maxlength="250" autocomplete="off"><button class="primary" id="find">Find</button></div>
+  </form>
+  <p class="hint">Address searches go to <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Coordinates stay in your browser.</p>
+  <button id="locate"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>Use my location</button>
+  <div id="searchStatus" role="status"></div>
+  <div id="results"></div>
+  <form id="placeForm">
+    <div class="coords">
+      <label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required></label>
+      <label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required></label>
+    </div>
+    <label>Time zone<select id="zone" required><option value="">Select time zone</option></select></label>
+    <p class="hint">Estimated from coordinates. Check the zone near borders.</p>
+    <div class="actions"><button type="button" data-dismiss>Cancel</button><button class="primary" id="savePlace">Apply location</button></div>
+  </form>
+</dialog>
+<dialog id="sharing" aria-labelledby="sharing-title">
+  <div class="setup"><h2 id="sharing-title">Share setup</h2><button data-dismiss aria-label="Close">×</button></div>
+  <section id="exportPanel">
+  <p>Anyone with this link can see your exact coordinates, time zone, window direction and measurements. Opening it replaces the saved setup in that browser and starts at the current time.</p>
+  <label for="link">Setup link</label>
+  <div class="inputAction"><input id="link" type="text" readonly><button id="copy" class="primary">Copy link</button></div>
+  <p id="localHint" class="hint" hidden>This copy runs locally. On another machine, open Sunshade and paste the link below in Share setup.</p>
+  </section>
+  <form id="importForm">
+    <label for="incoming">Load a setup from another device</label>
+    <div class="inputAction"><input id="incoming" type="text" required placeholder="Paste a setup link" autocomplete="off"><button class="primary">Load</button></div>
+  </form>
+  <p id="shareStatus" role="status"></p>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="setup"><h2 id="guide-title">How it works</h2><button id="close" aria-label="Close">×</button></div>
+  <p>Sunshade traces a line from your seated eye position to the sun. If it passes through the uncovered glass, direct sunlight can reach your eyes.</p>
+  <h3>Measure from your seat</h3>
+  <p>Mark the spot on the glass straight out from your eyes, level with them and perpendicular to the pane. Measure your distance to that spot, then measure left and right from it to the outer edges of the clear opening.</p>
+  <p>Measure your eyes, the top of the opening and the sill from the floor. Use the lowest, closest position you normally sit in.</p>
+  <h3>Set your location and direction</h3>
+  <p>Choose your address or enter latitude followed by longitude. South and west are negative. Check the local time zone. Face straight out through the glass and enter that bearing clockwise from true north. East is 90°, south is 180° and west is 270°.</p>
+  <p>Your setup is saved in this browser. Share setup transfers the coordinates and settings without the address label. Reset clears your saved setup.</p>
+  <h3>Read the path</h3>
+  <p>The dot shows the sun when it is visible through the window. The dashed horizontal line marks eye level. The skyline is illustrative. Drag the time slider to explore the day or select Now to follow the clock again.</p>
+  <h3>When to open</h3>
+  <p>The calculation samples the entire local day every 10 seconds, allows 0.33° for the sun’s radius and sampling, then rounds the last exit up to five minutes. It assumes one fixed eye position, clear skies and a flat horizon. Reflections, buildings and head movement can change what you experience.</p>
+  <p>Check the result with a white card at eye level on a clear day. Avoid looking directly at the sun.</p>
+  <p><a href="https://aa.usno.navy.mil/faq/sun_approx" target="_blank" rel="noopener">Solar equations from the U.S. Naval Observatory</a></p>
+</dialog>
+</body>
+</html>

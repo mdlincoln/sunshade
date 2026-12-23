@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 550" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop stop-color="#cee1e2"/><stop offset="1" stop-color="#8eb5cb"/>
+  </linearGradient>
+  <linearGradient id="far" x2="0" y2="1">
+    <stop stop-color="#afbcc9"/><stop offset="1" stop-color="#dae1e0"/>
+  </linearGradient>
+  <pattern id="windows" width="10" height="13" patternUnits="userSpaceOnUse">
+    <path fill="#dce5e7" opacity=".58" d="M2 3h5v6H2z"/>
+  </pattern>
+  <pattern id="ribs" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path fill="#59788f" opacity=".4" d="M0 0h5v8H0z"/>
+  </pattern>
+  <pattern id="bands" width="40" height="10" patternUnits="userSpaceOnUse">
+    <path fill="#e6edef" opacity=".6" d="M0 1h40v3H0z"/>
+  </pattern>
+  <g id="tower" stroke="currentColor" fill="none">
+    <path stroke-width="5" d="M-10 0v122M10 0v122"/>
+    <path stroke-width="2.4" d="M-10 4h20l-20 18h20L-10 4m0 18 20 18h-20l20-18m0 18-20 18h20l-20-18m0 18 20 18h-20l20-18M-10 93h20l-20 23h20l-20-23"/>
+  </g>
+  <g id="block">
+    <path fill="currentColor" d="M0 0h70v150H0zM7-7h34v8H7z"/>
+    <path fill="url(#windows)" d="M0 0h70v150H0z"/>
+    <path fill="#42617a" opacity=".45" d="M52 0h18v150H52z"/>
+    <path stroke="#eef1ec" stroke-width="3" d="M-1 0h71"/>
+  </g>
+</defs>
+<!-- Distant ridges and the water -->
+<g fill="white" opacity=".34">
+  <path d="M-10 121q47-6 82-4 11-13 42-9 15-13 64-3l20 7q54-1 82 8Z"/>
+  <path d="M688 69q47-6 73-5 19-15 64-12 15-8 32-4 15-16 56-7l21 8 66-4v24Z"/>
+  <path d="M495 191q39-2 67-8 27-12 52-2 44-5 78 10Z"/>
+</g>
+<path fill="url(#far)" d="M0 357l52-14 31 2 13-4 37 1 69-20 29 6 21-8 41 9 22 1 52 12 32-3 23-6 32-2 41-13 27-1 36-6 31-12 18 2 30-6 13 2 22-7 21 7 29 4 44 16 29-2 52 11 36 2 28 10 32 1 45-8 42 2v90H0Z"/>
+<path fill="#a2b6c4" opacity=".8" d="M0 362l129-14 49 8 22-3 29 7 62-13 31 6 37-2 65 15 53-8 80-23 67 6 33-6 85 11 41 9 43-9 99 2 75 9v43H0Z"/>
+<path fill="url(#water)" d="M0 378h1000v172H0z"/>
+<path stroke="#fff4d9" stroke-width="2" opacity=".8" d="M282 385h165m-82 11h93m-211 9h77m120 3h132m-42-15h138m-109 21h46m30-12h20m-332 12h50"/>
+<!-- Bridge, seen beyond the rooftops -->
+<g color="#8096aa" opacity=".82">
+  <use href="#tower" transform="translate(168 270) scale(1.03)"/>
+  <use href="#tower" transform="translate(425 303) scale(.7)"/>
+  <g stroke="currentColor" fill="none">
+    <path stroke-width="4" d="M0 365q270 3 613-1"/>
+    <path stroke-width="2" d="M-10 350Q99 347 158 271H178Q308 409 418 304h14q59 56 181 60"/>
+    <path stroke-width="1" d="M25 348v17m20-21v21m20-27v27m20-35v35m20-46v46m20-61v61m20-78v78m50-76v77m17-63v63m17-49v49m17-38v38m17-29v29m17-22v22m17-17v17m17-15v15m17-14v14m17-17v17m17-22v22m17-29v29m17-39v39m49-49v49m16-39v39m16-31v31m16-24v24m16-18v18m16-14v14m16-10v10"/>
+  </g>
+</g>
+<!-- Distant waterfront -->
+<path fill="#88a6b7" d="M0 424h78v-42h40v17h49v10h103v-10h19v9h8v-21h20v19h44v15h38v-6h30v-6h22v18h37v-14h18v-10h18v18h39v-10h29v-46h33v21h27v-38h21v-7h19v7h13v58h15v-76h33v44h30v-93h41v75h176v194H0Z"/>
+<g color="#9db3c1">
+  <use href="#block" x="80" y="391"/><use href="#block" x="216" y="407"/>
+  <use href="#block" x="560" y="426"/><use href="#block" x="700" y="385"/>
+  <use href="#block" x="641" y="420"/>
+</g>
+<path fill="#7895aa" d="M0 318h56v133h68v-27h33v-39h47v56h30v19h69v-39h58v17h79v16h61v-14h28v40h170v-76h90v-80h26v-56h72v74h21v-29h92v237H0Z"/>
+<path fill="url(#bands)" d="M0 318h56v133H0zM157 385h47v75h-47zM303 421h58v69h-58zM815 268h72v219h-72z"/>
+<path fill="#d9e3e6" d="M805 268h81l-14-10h-53ZM808 268h9v180h-9zm50 0h6v139h-6z"/>
+<path fill="#647f96" d="M863 268h23v179h-23zM346 422h18v61h-18z"/>
+<path fill="#91aebb" d="M909 325h38v-89h43v-7h10v245h-91Z"/>
+<path fill="url(#ribs)" d="M947 236h53v186h-53z"/>
+<g color="#7892a6">
+  <use href="#block" x="28" y="419"/><use href="#block" x="101" y="461"/>
+  <use href="#block" x="240" y="471"/><use href="#block" x="463" y="477"/>
+  <use href="#block" x="385" y="448"/><use href="#block" x="750" y="402"/>
+  <use href="#block" x="879" y="368"/>
+</g>
+<path fill="#607f98" d="M0 485h140v-11h51v-19h29v19h25v43h78v-30h46v18h103v24h71v-41h53v-22h95v18h39v-9h84v-34h46v-28h67v36h73v101H0Z"/>
+<path fill="url(#bands)" d="M595 467h96v83h-96zM859 416h69v134h-69zM142 476h102v74H142Z"/>
+<path fill="#a6b8c1" d="M0 493h116l42 23H0ZM282 513h58l19 8h-77ZM591 466l22-10h57l22 10ZM726 474l23-8h67v8ZM864 413l21-12h42v12Z"/>
+<path fill="#476881" d="M0 516h157v34H0ZM91 458h6v35h-6zM690 465h11v85h-11zM775 508h225v42H775zM932 444h68v106h-68z"/>
+<path fill="url(#windows)" d="M0 517h157v33H0ZM934 445h66v105h-66zM323 490h46v60h-46zM722 489h57v61h-57z"/>
+</svg>
