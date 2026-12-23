@@ -11,6 +11,7 @@
   <script defer src="vendor/tz-lookup.js"></script>
   <script defer src="config.js"></script>
   <script defer src="location.js"></script>
+  <script defer src="shade-alerts.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -35,6 +36,14 @@
     <div class="result" aria-live="polite">
       <div class="headline"><h1 id="advice"></h1><span id="status"><svg class="icon"><use href="#sun"/></svg><span></span></span></div>
       <p id="detail"></p>
+    </div>
+    <div id="shadeAlerts" hidden>
+      <div class="actions">
+        <button type="button" id="shadeAlertToggle" aria-describedby="shadeAlertHelp shadeAlertStatus">Enable shade alerts</button>
+        <button type="button" id="shadeAlertRetry" aria-describedby="shadeAlertHelp shadeAlertStatus" hidden>Retry shade alerts</button>
+      </div>
+      <p id="shadeAlertHelp">Get a notification after the last direct sun at your seat. Keep this tab open.</p>
+      <p id="shadeAlertStatus" role="status" tabindex="-1"></p>
     </div>
     <div id="begin" class="actions"><button class="primary" id="nextStep"></button><button id="loadSetup">Load a setup link</button></div>
     <div class="picker" hidden>

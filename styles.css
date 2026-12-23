@@ -25,6 +25,10 @@ h1{font-size:clamp(36px,3.6vw,53px);line-height:1.12;letter-spacing:-.05em;font-
 #status.direct{color:#924308;background:#fff0d4}
 #status .icon{width:16px;height:16px;stroke-width:2}
 #detail{margin:10px 0 25px;color:var(--sub);font-size:16px}
+#shadeAlerts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:-9px 0 20px;color:var(--sub);font-size:14px}
+#shadeAlerts .actions{justify-content:flex-start;flex-wrap:wrap;margin:0;gap:4px 12px}
+#shadeAlerts button{min-height:40px;color:var(--blue)}
+#shadeAlertStatus{flex-basis:100%}
 .picker{gap:10px;margin-bottom:20px;font-size:14px;font-weight:500;flex-wrap:wrap}
 .date-group,.time-field,#now{border:1px solid #ccd7e1;height:40px;border-radius:9px;background:white}
 .date-group button{height:100%;width:34px;border-radius:8px}

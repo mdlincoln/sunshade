@@ -4,8 +4,10 @@
   const {measures} = Config;
   let placeLabel = '';
   const settingsKey = 'sunshade-setup-v1';
+  const alerts = ShadeAlerts.create({settingsKey, panel: $('shadeAlerts'), toggle: $('shadeAlertToggle'),
+    retry: $('shadeAlertRetry'), status: $('shadeAlertStatus'), setupAction: $('nextStep')});
   let p = {}, live = true, selected = Date.now();
-  let data, comparison = [], stored = true;
+  let data, comparison = [];
   const seasons = [['03-20','Mar 20','#305cb0'],['06-21','Jun 21','#007869'],['12-21','Dec 21','#804da6']];
   const fmtDate = new Intl.DateTimeFormat('en-US', {
     timeZone:'UTC', weekday:'short', month:'short', day:'numeric', year:'numeric'
@@ -62,7 +64,7 @@
     };
   }
 
-  function apply(event) {
+  function apply(event, save = true) {
     $('notice').hidden = true;
     const values = {...p};
     for (const [key,,min,max] of measures) {
@@ -96,13 +98,19 @@
       catch (e) { error = e.message; }
     }
     showSetup(missing || !p.zone, error);
-    if (missing || !p.zone || error) return;
-    try {
-      localStorage.setItem(settingsKey, JSON.stringify({...p, label:placeLabel}));
-      stored = true;
-    } catch { stored = false; }
-    $('storage').textContent = stored ? 'Setup saved in this browser' : 'Storage unavailable. Copy a link to keep your setup.';
+    if (missing || !p.zone || error) {
+      alerts.setSetup(null);
+      return;
+    }
+    const applied = p;
+    const saving = alerts.setSetup({...p}, placeLabel, save).then(saved => {
+      if (p === applied && $('begin').hidden) {
+        $('storage').textContent = saved ? 'Setup saved in this browser' : 'Storage unavailable. Copy a link to keep your setup.';
+      }
+      return saved;
+    });
     update(true);
+    return saving;
   }
 
   setupLocation(() => ({...p,label:placeLabel}), (place,label) => {
@@ -271,16 +279,16 @@
   $('scrub').oninput = () => choose(data.start + $('scrub').valueAsNumber*60000);
   $('now').onclick = () => { live = true; update(); };
   $('compare').onchange = () => update(true);
-  $('resetBtn').onclick = () => {
-    if (data && !confirm('Clear the saved location and measurements from this browser?')) return;
+  $('resetBtn').onclick = async () => {
+    if (data && !confirm('Clear the saved window setup and turn off shade alerts in this browser?')) return;
+    const clearing = alerts.reset();
     p = {};
     placeLabel = '';
     live = true;
     $('compare').checked = false;
     populate();
     apply();
-    try { localStorage.removeItem(settingsKey); }
-    catch { notify('Browser storage is unavailable. Could not clear saved settings.'); }
+    if (!await clearing) notify('Browser storage is unavailable. Could not clear saved settings.');
   };
   $('help').onclick = () => $('guide').showModal();
   $('close').onclick = () => $('guide').close();
@@ -301,8 +309,12 @@
     placeLabel = '';
     live = true;
     populate();
-    apply();
-    notify(stored ? 'Shared setup loaded and saved in this browser.' : 'Shared setup loaded for this session.');
+    const imported = apply();
+    const applied = p;
+    imported.then(saved => {
+      if (p === applied && $('begin').hidden)
+        notify(saved ? 'Shared setup loaded and saved in this browser.' : 'Shared setup loaded for this session.');
+    });
   }
   $('loadSetup').onclick = $('share').onclick = () => {
     $('exportPanel').hidden = !data;
@@ -354,12 +366,18 @@
   }
   if (!loaded) {
     populate();
-    apply();
+    apply(undefined, false);
     if (shared) notify('Invalid setup link. Showing your existing setup.');
   }
   new ResizeObserver(draw).observe($('window'));
   setInterval(() => {
+    alerts.tick();
     if (live && ![$('time'),$('date')].includes(document.activeElement)) update();
   }, 10000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && live) update(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    alerts.tick();
+    if (live) update();
+  });
+  window.addEventListener('focus', alerts.tick);
 })();
